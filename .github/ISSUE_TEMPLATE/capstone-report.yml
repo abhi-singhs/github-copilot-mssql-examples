@@ -1,0 +1,126 @@
+name: Capstone report
+description: Submit your completed capstone for review
+title: "[Capstone] <your GitHub handle>"
+labels: ["submitted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for finishing the capstone.
+
+        Everything below is read before the debrief. The two sections that get the most
+        discussion are **where Copilot was wrong** and **the prompts that worked** — those are
+        what the shared library is built from, so please be specific.
+
+        Being wrong is not a mark against you. Not noticing is.
+
+  - type: input
+    id: repo
+    attributes:
+      label: Your repository
+      description: The public repo you created from the template
+      placeholder: https://github.com/<handle>/mssql-capstone-<handle>
+    validations:
+      required: true
+
+  - type: input
+    id: time
+    attributes:
+      label: Time spent
+      description: Roughly, in hours. Genuinely useful for calibrating the next cohort.
+      placeholder: "7"
+    validations:
+      required: true
+
+  - type: input
+    id: score
+    attributes:
+      label: CI scorecard total
+      description: The total from your latest Actions run
+      placeholder: "78 / 100"
+    validations:
+      required: true
+
+  - type: textarea
+    id: scorecard
+    attributes:
+      label: Scorecard
+      description: Paste the scorecard table from your Actions job summary, or drop in a screenshot.
+      render: markdown
+    validations:
+      required: true
+
+  - type: textarea
+    id: self-assessment
+    attributes:
+      label: Self-assessment
+      description: |
+        Where do you think the automated score is wrong, in either direction? Anything it gave you
+        that you do not think you earned, or anything it missed?
+      placeholder: |
+        Challenge 7 scored 3/10 but I did the optimisation work - my generate-volume.sql
+        errored on the runner and I did not notice until after I submitted.
+    validations:
+      required: true
+
+  - type: textarea
+    id: prompts
+    attributes:
+      label: Top 3 prompts that worked
+      description: |
+        Generalised so someone else can reuse them. Say what changed when you switched to each
+        one — a prompt with a before/after is worth ten without.
+      placeholder: |
+        1. "List the cases before writing any tests" — two passes instead of one. First pass gave
+           me 31 candidate cases; I would have written about 12 from memory.
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: wrong
+    attributes:
+      label: Top 3 places Copilot was wrong
+      description: |
+        For each: what you asked, what it gave you, why it was wrong, and how you noticed.
+        "It hallucinated sometimes" is not an entry.
+      placeholder: |
+        1. Asked for a safe stock decrement; got read-then-write inside a transaction, which still
+           loses updates under READ COMMITTED. Caught it during the Challenge 5 review, not from
+           the code — it looks correct.
+        2. ...
+        3. ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: hardest
+    attributes:
+      label: Which challenge was hardest, and why?
+    validations:
+      required: false
+
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Feedback on the capstone itself
+      description: |
+        Anything broken, ambiguous, or unreasonable? Anything that took far longer than it should
+        have? This is how the exercise gets better for the next cohort.
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Before submitting
+      options:
+        - label: My repository is public, or I have shared access with the trainer
+          required: true
+        - label: "`docs/prompt-log.md` is complete and honest, including the prompts that failed"
+          required: true
+        - label: My presentation (3 slides or a 5-minute recording) is linked from `SUBMISSION.md`
+          required: true
+        - label: I have not committed any real customer data, credentials, or proprietary schema
+          required: true

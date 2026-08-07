@@ -1,0 +1,42 @@
+# Meridian Field Services - local SQL Server for the capstone.
+#
+#   docker compose up -d
+#   ./deploy.sh
+#
+# APPLE SILICON (M1/M2/M3/M4)
+# ---------------------------
+# The official SQL Server image is amd64 only. Two things are required:
+#   1. Docker Desktop -> Settings -> General -> "Use Rosetta for x86_64/amd64 emulation"
+#   2. The `platform:` line below (already set)
+# Expect it to be slower than native. That is fine for this exercise, but it means your
+# absolute timings will not match the NFR targets - compare BEFORE vs AFTER on your own
+# machine rather than against the raw numbers in NON-FUNCTIONALS.md.
+#
+# The SA password below is a throwaway for a local container that is not exposed beyond
+# localhost. Do not reuse it anywhere, and do not commit real credentials to your repo.
+
+services:
+  mssql:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    platform: linux/amd64
+    container_name: mfs-mssql
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Capstone!Local1"
+      MSSQL_PID: Developer
+      MSSQL_COLLATION: SQL_Latin1_General_CP1_CI_AS
+    ports:
+      - "11433:1433"
+    volumes:
+      - mfs-data:/var/opt/mssql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -C -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+
+volumes:
+  mfs-data:

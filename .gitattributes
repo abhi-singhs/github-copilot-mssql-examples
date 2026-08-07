@@ -1,0 +1,17 @@
+# Normalise line endings so SQL deploys identically on every OS.
+* text=auto eol=lf
+
+*.sql   text eol=lf
+*.md    text eol=lf
+*.yml   text eol=lf
+*.sh    text eol=lf
+
+*.pptx  binary
+*.png   binary
+*.jpg   binary
+*.pdf   binary
+*.sqlplan binary
+
+# Keep generated/vendored noise out of language stats.
+starter/legacy/*.sql linguist-vendored
+presentation/*       linguist-documentation
