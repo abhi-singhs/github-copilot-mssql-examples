@@ -70,6 +70,7 @@ The view must reflect **your** consumption tables, not the legacy island.
 | `db/security/*.sql` | Yes | Challenge 4 |
 | `tests/*.sql` | Yes | Challenge 6 |
 | `db/data/generate-volume.sql` | Optional | Challenge 7 performance gate |
+| `db/data/*.sql` (other) | Optional | Your own seed data, deployed at step 8 |
 
 Scripts within each directory deploy in filename order. Number them (`100-`, `110-`, …) so the
 order is explicit and stable.
@@ -83,20 +84,34 @@ CI deploys in this order, and so does `starter/db/deploy.sh`:
 1. `starter/db/00-database.sql`
 2. `starter/db/schema/*.sql`
 3. `starter/legacy/00-legacy-schema.sql`, then `starter/legacy/usp_ConsumeParts_Legacy.sql`
-4. `db/schema/*.sql`
-5. `db/programmability/*.sql`
-6. `db/security/*.sql`
-7. `starter/data/seed.sql`
-8. `db/data/generate-volume.sql` — if present
-9. `tests/*.sql`
+4. `starter/data/seed.sql`
+5. `db/schema/*.sql`
+6. `db/programmability/*.sql`
+7. `db/security/*.sql`
+8. `db/data/*.sql` — **except** `generate-volume.sql`
+9. `db/data/generate-volume.sql` — separately, and only in CI and `tools/self-check.sh`
+10. `tests/*.sql`
+
+Note that the seed lands at step 4, **before** your scripts. That is deliberate: any migration you
+write in `db/schema/` runs against populated tables, which is what happens in production and is
+where a bad `ALTER` actually fails.
+
+`generate-volume.sql` is excluded from the ordinary deploy because it is slow and you do not want
+it on every iteration.
 
 Your scripts must be **idempotent** (NFR-M7). CI deploys twice and the second pass must succeed.
 Use `CREATE OR ALTER` for programmability and existence guards for schema.
 
-> The starter shipped with this bug and it was fixed before release: a
-> `IF OBJECT_ID(...) IS NOT NULL RETURN;` guard followed by `GO` does **not** protect the next
-> batch, because `RETURN` only exits the current one. Wrap the `CREATE` in
+> Two traps the starter hit before release, both worth knowing:
+>
+> **`RETURN` does not protect the next batch.** A guard written as
+> `IF OBJECT_ID(...) IS NOT NULL RETURN;` followed by `GO` fails on the second deploy, because
+> `RETURN` only exits the current batch and the `CREATE` is in the next one. Wrap the `CREATE` in
 > `IF OBJECT_ID(...) IS NULL BEGIN ... END` instead.
+>
+> **sqlcmd runs with `QUOTED_IDENTIFIER OFF` by default.** Filtered indexes, indexes on computed
+> columns and indexed views all require it ON, and fail with error 1934 without it. `deploy.sh`
+> and CI both pass `-I`. If you invoke `sqlcmd` yourself, pass `-I` too.
 
 ---
 

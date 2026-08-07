@@ -111,7 +111,7 @@ class Sql:
     def _invoke(self, mode: str, query: str, db: str | None = None,
                 timeout: int = 180) -> str | None:
         db = db or DB_NAME
-        args = ["-U", self.user, "-P", self.password, "-C", "-b",
+        args = ["-U", self.user, "-P", self.password, "-C", "-b", "-I",
                 "-h", "-1", "-W", "-s", "|", "-d", db, "-Q", query]
         if mode == "local":
             cmd = ["sqlcmd", "-S", f"{self.host},{self.port}"] + args
@@ -231,12 +231,20 @@ def bullets(text: str, under: str | None = None) -> int:
 
 
 def section_nonempty(text: str, heading: str) -> bool:
-    m = re.search(r"^#{1,6}\s+" + re.escape(heading) + r"\s*$", text,
+    """True when a section has real content.
+
+    A section ends at the next heading of the SAME OR HIGHER level, not at the
+    next heading of any level - otherwise a section whose first child is a
+    sub-heading reads as empty.
+    """
+    m = re.search(r"^(#{1,6})\s+" + re.escape(heading) + r"\s*$", text,
                   re.MULTILINE | re.IGNORECASE)
     if not m:
         return False
-    nxt = re.search(r"^#{1,6}\s+", text[m.end():], re.MULTILINE)
-    body = text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+    level = len(m.group(1))
+    rest = text[m.end():]
+    nxt = re.search(r"^#{1," + str(level) + r"}\s+\S", rest, re.MULTILINE)
+    body = rest[: nxt.start()] if nxt else rest
     return len(body.strip()) > 20
 
 
@@ -349,12 +357,15 @@ def c01() -> Challenge:
 
 
 def _section(text: str, heading: str) -> str:
-    m = re.search(r"^#{1,6}\s+" + re.escape(heading) + r"\s*$", text,
+    """Body of a section, ending at the next same-or-higher-level heading."""
+    m = re.search(r"^(#{1,6})\s+" + re.escape(heading) + r"\s*$", text,
                   re.MULTILINE | re.IGNORECASE)
     if not m:
         return ""
-    nxt = re.search(r"^#{1,6}\s+", text[m.end():], re.MULTILINE)
-    return text[m.end(): m.end() + nxt.start()] if nxt else text[m.end():]
+    level = len(m.group(1))
+    rest = text[m.end():]
+    nxt = re.search(r"^#{1," + str(level) + r"}\s+\S", rest, re.MULTILINE)
+    return rest[: nxt.start()] if nxt else rest
 
 
 def c02(sql: Sql, deploy_ok: bool, redeploy_ok: bool) -> Challenge:
@@ -688,14 +699,16 @@ def c08(sql: Sql, tests: dict) -> Challenge:
           f"{char_tests} characterization tests passing")
     c.passed("At least 4 characterization tests", 1, char_tests >= 4)
 
-    body = sql.scalar(
-        "SELECT OBJECT_DEFINITION(OBJECT_ID('legacy.usp_ConsumeParts'))") or ""
-    if not body:
-        for f in sql_files("db/programmability"):
-            t = f.read_text(encoding="utf-8", errors="replace")
-            if re.search(r"legacy\.usp_ConsumeParts\b(?!_Legacy)", t, re.IGNORECASE):
-                body = t
-                break
+    # Read the source file rather than OBJECT_DEFINITION: sqlcmd returns a
+    # multi-line definition that the row parser would split, leaving only the
+    # first line and making every content check pass vacuously.
+    body = ""
+    for f in sql_files("db"):
+        t = f.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"(CREATE|ALTER)[^;]{0,40}PROCEDURE\s+(\[?legacy\]?\.)?\[?usp_ConsumeParts\]?\b(?!_Legacy)",
+                     t, re.IGNORECASE):
+            body = t
+            break
     clean = strip_sql_strings(strip_sql_comments(body))
     offences = []
     if body:
