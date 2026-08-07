@@ -80,12 +80,12 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
     if command -v sqlcmd >/dev/null 2>&1; then
       sqlcmd -S "${MSSQL_HOST:-localhost},${MSSQL_PORT:-11433}" \
              -U "${MSSQL_USER:-sa}" -P "${MSSQL_PASSWORD:-Capstone!Local1}" \
-             -C -b -d MeridianFS -i db/data/generate-volume.sql >/dev/null 2>&1 \
+             -C -b -I -d MeridianFS -i db/data/generate-volume.sql >/dev/null 2>&1 \
         && echo "  ok" || echo "  FAILED"
     else
       docker exec -i mfs-mssql /opt/mssql-tools18/bin/sqlcmd \
              -S localhost -U "${MSSQL_USER:-sa}" -P "${MSSQL_PASSWORD:-Capstone!Local1}" \
-             -C -b -d MeridianFS < db/data/generate-volume.sql >/dev/null 2>&1 \
+             -C -b -I -d MeridianFS < db/data/generate-volume.sql >/dev/null 2>&1 \
         && echo "  ok" || echo "  FAILED"
     fi
   fi

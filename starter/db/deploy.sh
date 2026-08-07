@@ -40,17 +40,17 @@ done
 # Locate sqlcmd. Prefer a local install; fall back to the running container.
 # ---------------------------------------------------------------------------
 if command -v sqlcmd >/dev/null 2>&1; then
-  run_sql() { sqlcmd -S "${HOST},${PORT}" -U "$USER" -P "$PASSWORD" -C -b -i "$1"; }
-  run_q()   { sqlcmd -S "${HOST},${PORT}" -U "$USER" -P "$PASSWORD" -C -b -h -1 -W -Q "$1"; }
+  run_sql() { sqlcmd -S "${HOST},${PORT}" -U "$USER" -P "$PASSWORD" -C -b -I -i "$1"; }
+  run_q()   { sqlcmd -S "${HOST},${PORT}" -U "$USER" -P "$PASSWORD" -C -b -I -h -1 -W -Q "$1"; }
 elif docker ps --format '{{.Names}}' 2>/dev/null | grep -q '^mfs-mssql$'; then
   echo "sqlcmd not found locally - using the one inside the mfs-mssql container."
   run_sql() {
     docker exec -i mfs-mssql /opt/mssql-tools18/bin/sqlcmd \
-      -S localhost -U "$USER" -P "$PASSWORD" -C -b < "$1"
+      -S localhost -U "$USER" -P "$PASSWORD" -C -b -I < "$1"
   }
   run_q() {
     docker exec -i mfs-mssql /opt/mssql-tools18/bin/sqlcmd \
-      -S localhost -U "$USER" -P "$PASSWORD" -C -b -h -1 -W -Q "$1"
+      -S localhost -U "$USER" -P "$PASSWORD" -C -b -I -h -1 -W -Q "$1"
   }
 else
   cat >&2 <<'EOF'
@@ -115,19 +115,36 @@ echo "3. Legacy island (frozen - Challenge 8)"
 apply "${REPO_ROOT}/starter/legacy/00-legacy-schema.sql"
 apply "${REPO_ROOT}/starter/legacy/usp_ConsumeParts_Legacy.sql"
 
+# Seed before the participant scripts, so their migrations run against
+# populated tables - which is what happens in real life.
+echo "4. Starter seed data"
+apply "${REPO_ROOT}/starter/data/seed.sql"
+
 if [ "$STARTER_ONLY" -eq 0 ]; then
-  echo "4. Your schema        (db/schema/)"
+  echo "5. Your schema          (db/schema/)"
   apply_dir "${REPO_ROOT}/db/schema"
 
-  echo "5. Your programmability (db/programmability/)"
+  echo "6. Your programmability (db/programmability/)"
   apply_dir "${REPO_ROOT}/db/programmability"
 
-  echo "6. Your security      (db/security/)"
+  echo "7. Your security        (db/security/)"
   apply_dir "${REPO_ROOT}/db/security"
-fi
 
-echo "7. Seed data"
-apply "${REPO_ROOT}/starter/data/seed.sql"
+  # db/data/ holds your own seed. generate-volume.sql is deliberately excluded:
+  # it is slow, and CI and self-check.sh run it separately.
+  echo "8. Your data            (db/data/, excluding generate-volume.sql)"
+  if [ -d "${REPO_ROOT}/db/data" ]; then
+    found=0
+    while IFS= read -r f; do
+      [ "$(basename "$f")" = "generate-volume.sql" ] && continue
+      found=1
+      apply "$f"
+    done < <(find "${REPO_ROOT}/db/data" -maxdepth 1 -name '*.sql' -type f | LC_ALL=C sort)
+    [ "$found" -eq 1 ] || echo "  (nothing in db/data yet)"
+  else
+    echo "  (nothing in db/data yet)"
+  fi
+fi
 
 echo
 echo "Deployed. Object counts:"
