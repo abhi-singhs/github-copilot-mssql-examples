@@ -588,8 +588,15 @@ def c05(sql: Sql, pr_count: int) -> Challenge:
 
     has_link = bool(re.search(r"https?://\S*/pull/\d+", doc))
     if pr_count < 0:
+        # gh unavailable or not authorised. Fall back to the link in the
+        # document so a token that cannot see pull requests is not punished.
         c.add("Pull request exists and is linked", 2, 1 if has_link else 0,
               "PR API unavailable - partial credit from the link in the document")
+    elif not doc:
+        # No review document yet, so the challenge has not been started. A PR
+        # existing on its own earns nothing - otherwise an untouched template
+        # in a repo that happens to have a PR scores above zero.
+        c.add("Pull request exists and is linked", 2, 0, "docs/05-review.md not found")
     else:
         c.add("Pull request exists and is linked", 2,
               2 if (pr_count > 0 and has_link) else (1 if (pr_count > 0 or has_link) else 0),
