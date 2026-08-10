@@ -1,0 +1,169 @@
+name: Validate
+
+# Deploys the participant's scripts against a real SQL Server, runs their tSQLt
+# tests, and prints a scorecard to the Actions job summary.
+#
+# This workflow NEVER fails the build. A red X on an in-progress capstone tells
+# you nothing useful; the scorecard tells you where you are.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Deploy, test, score
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: "Capstone!Local1"
+          MSSQL_PID: Developer
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'Capstone!Local1' -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 20
+          --health-start-period 30s
+
+    env:
+      MSSQL_HOST: localhost
+      MSSQL_PORT: "1433"
+      MSSQL_USER: sa
+      MSSQL_PASSWORD: "Capstone!Local1"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install sqlcmd
+        run: |
+          curl -fsSL https://packages.microsoft.com/keys/microsoft.asc \
+            | sudo gpg --dearmor -o /usr/share/keyrings/microsoft-prod.gpg
+          curl -fsSL https://packages.microsoft.com/config/ubuntu/22.04/prod.list \
+            | sudo tee /etc/apt/sources.list.d/mssql-release.list > /dev/null
+          sudo sed -i 's|^deb |deb [signed-by=/usr/share/keyrings/microsoft-prod.gpg] |' \
+            /etc/apt/sources.list.d/mssql-release.list
+          sudo apt-get update -qq
+          sudo ACCEPT_EULA=Y apt-get install -y -qq mssql-tools18 unixodbc-dev
+          echo "/opt/mssql-tools18/bin" >> "$GITHUB_PATH"
+
+      - name: Wait for SQL Server
+        run: |
+          for i in $(seq 1 40); do
+            if sqlcmd -S "$MSSQL_HOST,$MSSQL_PORT" -U sa -P "$MSSQL_PASSWORD" -C \
+                 -Q "SELECT 1" >/dev/null 2>&1; then
+              echo "SQL Server ready after $((i*5))s"; exit 0
+            fi
+            sleep 5
+          done
+          echo "SQL Server never became ready"; exit 1
+
+      # ---------------------------------------------------------------
+      # Deploy twice. The second pass proves idempotency (NFR-M7).
+      # ---------------------------------------------------------------
+      - name: Deploy (pass 1)
+        id: deploy1
+        continue-on-error: true
+        run: ./starter/db/deploy.sh
+
+      - name: Deploy (pass 2 - idempotency)
+        id: deploy2
+        continue-on-error: true
+        run: ./starter/db/deploy.sh
+
+      - name: Record deploy outcomes
+        if: always()
+        run: |
+          echo "CAPSTONE_DEPLOY_OK=$([ '${{ steps.deploy1.outcome }}' = 'success' ] && echo 1 || echo 0)" >> "$GITHUB_ENV"
+          echo "CAPSTONE_REDEPLOY_OK=$([ '${{ steps.deploy2.outcome }}' = 'success' ] && echo 1 || echo 0)" >> "$GITHUB_ENV"
+
+      # ---------------------------------------------------------------
+      # tSQLt. Downloaded at run time - this repository does not
+      # redistribute it.
+      # ---------------------------------------------------------------
+      - name: Install tSQLt
+        if: always()
+        continue-on-error: true
+        run: |
+          set -e
+          sqlcmd -S "$MSSQL_HOST,$MSSQL_PORT" -U sa -P "$MSSQL_PASSWORD" -C -b -I -Q "
+            EXEC sp_configure 'show advanced options', 1; RECONFIGURE;
+            EXEC sp_configure 'clr enabled', 1;           RECONFIGURE;
+            EXEC sp_configure 'clr strict security', 0;   RECONFIGURE;
+            ALTER DATABASE MeridianFS SET TRUSTWORTHY ON;"
+
+          curl -fsSL -o tsqlt.zip https://tsqlt.org/download/tsqlt/
+          # The archive uses backslash path separators, so unzip warns and exits 1.
+          # The extraction still succeeds; check for the file rather than the exit code.
+          unzip -o -q tsqlt.zip -d tsqlt || true
+          CLASS=$(find tsqlt -iname 'tSQLt.class.sql' | head -1)
+          if [ -z "$CLASS" ]; then echo "tSQLt.class.sql not found in download"; exit 1; fi
+          sqlcmd -S "$MSSQL_HOST,$MSSQL_PORT" -U sa -P "$MSSQL_PASSWORD" -C -b -I \
+                 -d MeridianFS -i "$CLASS"
+          echo "tSQLt installed."
+
+      - name: Deploy participant tests
+        if: always()
+        continue-on-error: true
+        run: |
+          shopt -s nullglob
+          for f in tests/*.sql; do
+            echo "  $f"
+            sqlcmd -S "$MSSQL_HOST,$MSSQL_PORT" -U sa -P "$MSSQL_PASSWORD" -C -b -I \
+                   -d MeridianFS -i "$f" || echo "    (failed - continuing)"
+          done
+
+      - name: Generate volume data
+        if: always()
+        continue-on-error: true
+        run: |
+          if [ -f db/data/generate-volume.sql ]; then
+            sqlcmd -S "$MSSQL_HOST,$MSSQL_PORT" -U sa -P "$MSSQL_PASSWORD" -C -b -I \
+                   -d MeridianFS -i db/data/generate-volume.sql
+          else
+            echo "db/data/generate-volume.sql not present - performance gate will not run."
+          fi
+
+      # ---------------------------------------------------------------
+      # Score
+      # ---------------------------------------------------------------
+      - name: Scorecard
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 tools/scorecard.py --summary --json scorecard.json | tee scorecard.md
+
+      - name: Upload scorecard
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: scorecard
+          path: |
+            scorecard.md
+            scorecard.json
+          if-no-files-found: ignore
+
+      - name: Always succeed
+        if: always()
+        run: |
+          echo "This workflow reports progress; it does not gate it."
+          exit 0
