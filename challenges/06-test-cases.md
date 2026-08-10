@@ -1,6 +1,6 @@
 # Challenge 6 — Test cases
 
-**Points:** 14 · **Capstone step:** 6 · **Module:** 7
+**Points:** 12 · **Capstone step:** 6 · **Module:** 7
 
 ---
 

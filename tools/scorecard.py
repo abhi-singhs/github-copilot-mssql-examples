@@ -620,7 +620,7 @@ def c06(tests: dict) -> Challenge:
     c = Challenge(6, "Test cases")
     if tests.get("error"):
         for label, pts in [("tSQLt class MFS exists and runs", 2),
-                           ("At least 15 tests", 4), ("At least 5 negative tests", 2),
+                           ("At least 15 tests", 2), ("At least 5 negative tests", 2),
                            ("At least 3 security tests", 2), ("Pass rate", 3),
                            ("Deterministic on a second run", 1)]:
             c.add(label, pts, 0, tests["error"])
@@ -629,8 +629,10 @@ def c06(tests: dict) -> Challenge:
     total = tests.get("total", 0)
     passed = tests.get("passed", 0)
     c.passed("tSQLt class MFS exists and runs", 2, total > 0, f"{total} tests")
-    c.add("At least 15 tests", 4,
-          4 if total >= 15 else (2 if total >= 8 else (1 if total >= 1 else 0)),
+    # Raw count is worth 2, not 4. Fifteen shallow tests are easy; the marks
+    # live in the negative, security and pass-rate lines below.
+    c.add("At least 15 tests", 2,
+          2 if total >= 15 else (1 if total >= 8 else 0),
           f"{total} tests")
     neg = tests.get("negative", 0)
     c.add("At least 5 negative tests", 2, 2 if neg >= 5 else (1 if neg >= 3 else 0),
@@ -808,8 +810,73 @@ def c10() -> Challenge:
     c.passed("At least 3 generalised prompt patterns", 1, patterns >= 3, f"found {patterns}")
 
     sub = read("SUBMISSION.md")
-    c.passed("SUBMISSION.md with repo, presentation, self-assessment", 1,
+    c.passed("SUBMISSION.md with repo link and self-assessment", 1,
              len(sub) > 200 and "http" in sub)
+
+    # ------------------------------------------------------------------
+    # The presentation (challenge 10c). Worth 2 of this challenge's 6.
+    #
+    # Checked structurally, because no script can watch a five-minute
+    # recording: SUBMISSION.md must carry a "**Presentation:**" line with a
+    # link after it - a URL, or a repo-relative path to a committed file.
+    # A presentation that exists but is never linked scores zero, which is
+    # stated in the challenge.
+    # ------------------------------------------------------------------
+    pres_line = re.search(r"^\s*\**\s*Presentation\s*:?\s*\**\s*(.+)$", sub,
+                          re.MULTILINE | re.IGNORECASE)
+    target = pres_line.group(1).strip() if pres_line else ""
+
+    # Reject the template's own placeholder so an unedited skeleton earns nothing.
+    placeholder = bool(re.fullmatch(r"[<\[(]?\s*(link|url|your .*|tbd|todo|n/?a)\s*[>\])]?\.?",
+                                    target, re.IGNORECASE))
+    linked = False
+    local_path = None
+    if target and not placeholder:
+        md_link = re.search(r"\[[^\]]*\]\(([^)]+)\)", target)
+        href = (md_link.group(1) if md_link else target).strip()
+        if re.match(r"https?://", href):
+            linked = True
+        else:
+            # A repo-relative path only counts if the file was actually committed.
+            candidate = REPO / href.lstrip("./")
+            linked = candidate.exists()
+            if linked:
+                local_path = candidate
+
+    c.passed("A presentation is linked from SUBMISSION.md", 1, linked,
+             "no '**Presentation:**' line in SUBMISSION.md" if not pres_line else
+             ("placeholder not replaced" if placeholder else
+              ("link target not found in the repository" if not linked else "")))
+
+    # Topic coverage is graded manually at the debrief; this is a floor.
+    #
+    # When the presentation is a text file in the repository, read it - that is
+    # the artefact being assessed. When it is an external link (a Loom, a PDF
+    # elsewhere) there is nothing to parse, so fall back to SUBMISSION.md and
+    # the validation write-up and let the manual read do the real work.
+    corpus = ""
+    if local_path is not None and local_path.suffix.lower() in (".md", ".txt", ".markdown"):
+        try:
+            corpus = local_path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            corpus = ""
+    if not corpus:
+        corpus = f"{sub}\n{doc}"
+    corpus = corpus.lower()
+
+    topics = {
+        "what I built": any(k in corpus for k in ("what i built", "erd", "what the module does")),
+        "where Copilot was wrong": any(k in corpus for k in
+                                       ("copilot was wrong", "copilot got it wrong",
+                                        "where copilot", "places copilot")),
+        "advice": any(k in corpus for k in ("next person", "do differently", "would change",
+                                            "tell the next", "lessons")),
+    }
+    missing = [t for t, ok in topics.items() if not ok]
+    c.passed("The presentation covers all three required topics", 1,
+             linked and not missing,
+             "presentation not linked" if not linked else
+             ("missing: " + ", ".join(missing) if missing else ""))
     return c
 
 

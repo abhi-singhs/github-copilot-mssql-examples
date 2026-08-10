@@ -1,6 +1,6 @@
 # Challenge 10 — Validate and present
 
-**Points:** 4 · **Capstone step:** 10 · **Module:** 10
+**Points:** 6 · **Capstone step:** 10 · **Module:** 10
 
 ---
 
@@ -36,14 +36,28 @@ The section that matters. In `docs/10-validation.md`:
 
 ### c. Present
 
-Three slides or a five-minute recording:
+**Worth 2 of this challenge's 6 points.** The challenge is called *validate and present* —
+producing the artefact is graded, not assumed.
 
-1. What you built — the ERD and what the module does
-2. Where Copilot got it wrong — your best two or three examples
-3. What you'd tell the next person
+Three slides or a five-minute recording, covering all three of:
 
-Slides, a Loom, a screen recording, or a PDF — all fine. Whatever you can produce in twenty
-minutes and talk over for five.
+1. **What you built** — the ERD and what the module does
+2. **Where Copilot got it wrong** — your best two or three examples, specific enough to be useful
+3. **What you'd tell the next person**
+
+Slides, a Loom, a screen recording, a PDF, or a markdown file — all fine. Whatever you can
+produce in twenty minutes and talk over for five. This repository ships no template on purpose:
+the format is yours, and picking one that suits what you found is part of the exercise.
+
+Markdown committed to `docs/` is the lowest-friction option and the one the reference solution
+uses — it version-controls, it diffs, and nobody needs PowerPoint to read it.
+
+**Link it from `SUBMISSION.md`** on a line beginning `**Presentation:**`, followed by a URL or a
+repository-relative path to a file you committed. The scorecard looks for exactly that, so a
+presentation you made but never linked scores zero.
+
+Topic 2 is what the debrief is built around. A presentation covering only what you built scores
+1 of the 2 points.
 
 ### d. Submit
 
@@ -54,7 +68,7 @@ minutes and talk over for five.
 
 - `docs/10-validation.md`
 - `SUBMISSION.md`
-- Slides or a recording, linked from `SUBMISSION.md`
+- A presentation — slides, a recording, or a PDF — linked from `SUBMISSION.md`
 - An issue on the upstream repository
 
 ## Acceptance criteria
@@ -62,7 +76,9 @@ minutes and talk over for five.
 - [ ] `docs/10-validation.md` exists with all four sections
 - [ ] At least 5 specific instances of Copilot being wrong, each with prompt, output, and fix
 - [ ] At least 3 generalised prompt patterns
-- [ ] `SUBMISSION.md` exists and links your repo, your slides, and your scorecard
+- [ ] `SUBMISSION.md` exists and links your repo and your scorecard
+- [ ] **A presentation exists and is linked from `SUBMISSION.md` on a `**Presentation:**` line**
+- [ ] **The presentation covers all three required topics**
 - [ ] `docs/prompt-log.md` covers all ten challenges
 - [ ] Full clean deploy passes twice
 - [ ] Self-assessment against `rubric/SCORING.md` included in `SUBMISSION.md`
