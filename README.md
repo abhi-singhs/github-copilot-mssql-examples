@@ -127,7 +127,6 @@ challenges/          the ten challenges, plus CONTRACT.md
 .github/             the standards you're graded against, a reduced prompt set, CI
 rubric/SCORING.md    100 points, and how each one is earned
 tools/               self-check.sh and scorecard.py
-presentation/        a participant slide template for Challenge 10
 ```
 
 The reference solution is **not** on `main`. It lives on the `solution` branch so the template
