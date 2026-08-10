@@ -34,11 +34,11 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | 3 | SQL objects | 12 | Fully automated |
 | 4 | Secure coding | 12 | Automated scan + tests, manual write-up |
 | 5 | Code review | 8 | Automated structure + PR existence, manual depth |
-| 6 | Test cases | 14 | Fully automated |
+| 6 | Test cases | 12 | Fully automated |
 | 7 | Optimization | 10 | Automated gate + manual evidence |
 | 8 | Legacy refactor | 12 | Fully automated |
 | 9 | Documentation | 8 | Fully automated coverage |
-| 10 | Validate & present | 4 | Manual |
+| 10 | Validate & present | 6 | Automated structure + manual |
 | | **Total** | **100** | |
 
 ---
@@ -107,16 +107,19 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 > If your token cannot see pull requests, the PR check degrades to partial credit and says so.
 > Note it in the document and you keep the marks.
 
-## Challenge 6 — Test cases (14)
+## Challenge 6 — Test cases (12)
 
 | Points | Criterion |
 | --- | --- |
 | 2 | tSQLt class `MFS` exists and runs |
-| 4 | At least 15 tests |
+| 2 | At least 15 tests |
 | 2 | At least 5 negative tests |
 | 2 | At least 3 security tests |
 | 3 | Pass rate — scaled: 3 points at 100%, 2 at ≥90%, 1 at ≥75%, 0 below |
 | 1 | Tests pass on a second consecutive run (determinism, NFR-T2) |
+
+> Raw test **count** is worth 2, not 4. Fifteen shallow tests are easy; the marks are in the
+> negative, security and pass-rate lines, which is where a suite earns its keep.
 
 ## Challenge 7 — Optimization (10)
 
@@ -152,14 +155,47 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | 1 | Every procedure and function has a header comment naming its parameters |
 | 1 | `docs/09-architecture.md` links each Challenge 1 decision to its implementation |
 
-## Challenge 10 — Validate and present (4)
+## Challenge 10 — Validate and present (6)
 
 | Points | Criterion |
 | --- | --- |
 | 1 | `docs/10-validation.md` exists with all four sections |
 | 1 | At least 5 specific instances of Copilot being wrong, with prompt, output, and fix |
 | 1 | At least 3 generalised prompt patterns |
-| 1 | `SUBMISSION.md` exists with repo link, presentation link, and self-assessment |
+| 1 | `SUBMISSION.md` exists with a repository link and a self-assessment |
+| **1** | **A presentation exists and is linked from `SUBMISSION.md`** |
+| **1** | **The presentation covers all three required topics** |
+
+### The presentation requirement
+
+The challenge is called *validate and **present***. Producing the artefact is graded, not assumed.
+
+**What counts.** Three slides, a five-minute screen recording, a Loom, a PDF, or a markdown file
+committed to `docs/`. The repository ships no template on purpose — the format is yours, and
+choosing one that suits what you found is part of the exercise. A deck of thirty slides is not a
+better answer than three.
+
+**How it is checked.** `SUBMISSION.md` must contain a line beginning `**Presentation:**` followed
+by a link — a URL, or a repository-relative path to a file you committed. The scorecard looks for
+exactly that, so a presentation you made but never linked scores zero, and the template's own
+`<link>` placeholder does not count.
+
+When the link points at a text file in the repository, the topic check reads **that file**. When
+it points somewhere external there is nothing to parse, so the check falls back to your written
+deliverables and the manual read at the debrief does the real work.
+
+**The three required topics**, assessed manually at the debrief:
+
+1. **What you built** — the ERD and what the module does
+2. **Where Copilot got it wrong** — your best two or three examples, specific enough to be useful
+3. **What you'd tell the next person**
+
+Point 2 is the one the debrief is built around. A presentation that covers only what you built
+scores 1 of the 2 available.
+
+> Five minutes is roughly 500 spoken words. One diagram, two or three concrete examples, one
+> recommendation. Lead with the most surprising thing you found — that is what the room remembers,
+> and it is what makes the discussion afterwards worth having.
 
 ---
 

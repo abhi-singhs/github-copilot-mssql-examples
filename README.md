@@ -72,11 +72,11 @@ why. You are not marked down for your hardware.
 | [3](challenges/03-sql-development.md) | Develop SQL objects | 12 | ≥4 procs, 1 fn, 1 view, 1 trigger |
 | [4](challenges/04-secure-coding.md) | Secure coding | 12 | Roles, audit, injection tests |
 | [5](challenges/05-code-review.md) | Code review | 8 | `docs/05-review.md` + a self-PR |
-| [6](challenges/06-test-cases.md) | Test cases | 14 | tSQLt class `MFS`, ≥15 tests |
+| [6](challenges/06-test-cases.md) | Test cases | 12 | tSQLt class `MFS`, ≥15 tests |
 | [7](challenges/07-optimization.md) | Optimize | 10 | Before/after evidence + plans |
 | [8](challenges/08-refactor-legacy.md) | Refactor legacy code | 12 | `legacy.usp_ConsumeParts` |
 | [9](challenges/09-documentation.md) | Documentation | 8 | `docs/DATA-DICTIONARY.md` |
-| [10](challenges/10-validate-and-present.md) | Validate and present | 4 | `SUBMISSION.md` + 3 slides |
+| [10](challenges/10-validate-and-present.md) | Validate and present | 6 | `SUBMISSION.md` + a presentation |
 
 Full breakdown in [`rubric/SCORING.md`](rubric/SCORING.md). The small set of names CI depends on is
 in [`challenges/CONTRACT.md`](challenges/CONTRACT.md) — everything else is your design.

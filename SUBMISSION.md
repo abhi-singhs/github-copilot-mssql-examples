@@ -2,7 +2,7 @@
 
 **Repository:** https://github.com/abhi-singhs/github-copilot-mssql-examples (branch `solution`)
 **Time spent:** ~6 hours
-**Presentation:** delivered live at the debrief; see `docs/10-validation.md` for the content
+**Presentation:** [`docs/10-presentation.md`](docs/10-presentation.md) — three slides, markdown
 
 This is the **reference solution** for the Meridian Field Services capstone, kept on the
 `solution` branch so `main` stays honest across cohorts.
