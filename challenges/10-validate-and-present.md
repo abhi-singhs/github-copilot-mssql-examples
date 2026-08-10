@@ -42,8 +42,8 @@ Three slides or a five-minute recording:
 2. Where Copilot got it wrong — your best two or three examples
 3. What you'd tell the next person
 
-`presentation/participant-template.pptx` in this repository is a starting point. Slides, a Loom,
-a screen recording, or a PDF — all fine.
+Slides, a Loom, a screen recording, or a PDF — all fine. Whatever you can produce in twenty
+minutes and talk over for five.
 
 ### d. Submit
 

@@ -14,4 +14,3 @@
 
 # Keep generated/vendored noise out of language stats.
 starter/legacy/*.sql linguist-vendored
-presentation/*       linguist-documentation
