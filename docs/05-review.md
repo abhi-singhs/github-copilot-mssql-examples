@@ -1,6 +1,7 @@
 # 05 — Code Review
 
-**Pull request:** https://github.com/abhi-singhs/github-copilot-mssql-examples/pull/1
+**Diff reviewed:** `git diff 3748cb7..HEAD -- db tests` — 23 files, everything added under
+`db/schema`, `db/programmability`, `db/security`, `db/data` and `tests` on top of the starter.
 
 Self-review written first, before reading anything Copilot said. Both are recorded, then compared.
 
