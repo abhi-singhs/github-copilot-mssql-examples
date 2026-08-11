@@ -37,4 +37,4 @@ In Copilot Chat, type `/` and pick the prompt, or reference the file directly. T
 relevant object is selected or attached.
 
 Adapt them. If you improve one, say so in `docs/prompt-log.md` — improved prompts are exactly
-what the debrief discussion is for.
+what the showcase discussion is for.

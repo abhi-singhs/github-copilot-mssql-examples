@@ -15,8 +15,9 @@
   ----------------
   Write your own equivalent at db/data/generate-volume.sql for the tables you
   design in Challenge 2. Copy the tally-table pattern below - it generates
-  ~1M rows in seconds without a loop and without a cursor. CI runs your script
-  automatically if it exists, and the performance gate depends on it.
+  ~1M rows in seconds without a loop and without a cursor.
+  ./tools/self-check.sh --deploy (or .\tools\self-check.ps1 -Deploy) runs your
+  script automatically if it exists, and the performance gate depends on it.
 
   DETERMINISM
   -----------
@@ -26,8 +27,12 @@
   USAGE
   -----
     :setvar RowCount 200000        -- or edit @RowsWanted below
-    Local full-scale run:  1100000  (matches the FR volume table)
-    CI runs a reduced set for speed; thresholds are scaled to match.
+    Full-scale run:  1100000  (matches the FR volume table)
+
+    The scorecard wants at least 100,000 rows in your main consumption table,
+    and measures the performance gate against whatever your generator actually
+    produced. Nothing scales the threshold for you, so do not generate less
+    than 100,000 and expect the gate to be adjusted.
 
   RUNTIME: roughly 10-40 seconds for 200k rows, a few minutes for 1.1M
   on emulated x86 (Apple Silicon).

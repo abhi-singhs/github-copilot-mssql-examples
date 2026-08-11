@@ -8,17 +8,25 @@
 
 Review your own work as though someone else wrote it, and get a second opinion from Copilot.
 
-### a. Open a pull request
+### a. Produce a diff worth reviewing
 
-Push your work to a branch and open a PR against your own `main`. Request a review from **Copilot
-code review** on it.
+Commit your work so far, then get the change set in front of you:
+
+```bash
+git add -A && git commit -m "challenges 1-4"
+git diff HEAD~1            # or a range covering the work you want reviewed
+```
+
+If you have been committing as you go, review a range instead — `git diff <first>..<last>`, or
+work on a branch and diff it against your starting point.
 
 This is not ceremony. Reviewing a diff is a different activity from reviewing a file, and Copilot
-behaves differently when it can see what changed rather than what exists.
+behaves differently when it can see what changed rather than what exists. That difference is the
+thing you are here to observe.
 
 ### b. Do your own review first
 
-Before you read Copilot's comments, write your own review. Go through:
+Before you ask Copilot anything, write your own review. Go through:
 
 - **Standards compliance** — against `.github/copilot-instructions.md`, item by item
 - **Correctness** — does each procedure do what Challenge 1 said it should
@@ -27,10 +35,14 @@ Before you read Copilot's comments, write your own review. Go through:
 - **Impact analysis** — if `stock.Part.UnitCost` changed type tomorrow, what breaks? List the
   objects, not "several things".
 
-### c. Then compare
+### c. Then get Copilot's
 
-Read Copilot's review. For each comment, decide: valid, invalid, or valid-but-trivial. Then find
-the things **you** caught that it did not, and the things **it** caught that you did not.
+Now put the same diff through Copilot. In Copilot Chat, `/review` over the changed files, or paste
+the diff and use the constrained prompt in
+[`.github/prompts/review-tsql.prompt.md`](../.github/prompts/review-tsql.prompt.md).
+
+Read its findings. For each comment, decide: valid, invalid, or valid-but-trivial. Then find the
+things **you** caught that it did not, and the things **it** caught that you did not.
 
 That comparison is the deliverable. It is the most useful page in the whole capstone, because it
 tells you what to use automated review for and what to keep doing yourself.
@@ -52,13 +64,19 @@ Under **Comparison**, a table:
 | Finding | Found by me | Found by Copilot | Verdict | Severity |
 | --- | --- | --- | --- | --- |
 
-Include the PR link.
+Near the top, name the change set you reviewed on a line beginning `**Diff reviewed:**` — the
+command or commit range, so it is reproducible. For example:
+
+```markdown
+**Diff reviewed:** `git diff 4f2a1c9..HEAD` — 14 files, db/schema and db/programmability
+```
+
+The scorecard looks for exactly that line, so review a diff and say which one.
 
 ## Acceptance criteria
 
 - [ ] `docs/05-review.md` exists with all five headings
-- [ ] A pull request exists in your repository
-- [ ] The PR link appears in `docs/05-review.md`
+- [ ] A `**Diff reviewed:**` line names the change set, reproducibly
 - [ ] At least 8 findings recorded across both reviews
 - [ ] At least 1 finding you caught and Copilot did not
 - [ ] At least 1 Copilot comment you judged invalid, with your reasoning
@@ -70,18 +88,24 @@ Include the PR link.
 ```bash
 ./tools/self-check.sh 05
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 5
+```
 
 ## Hints
 
 <details>
-<summary>Requesting Copilot code review</summary>
+<summary>Getting Copilot to review a change, not a file</summary>
 
-On the PR page, open the **Reviewers** panel and pick **Copilot**. It comments inline within a
-minute or two. Push a fix and re-request to see whether the comment clears.
+The whole point of this challenge is the diff. Make sure Copilot is actually looking at one:
 
-If your repository is private and the option is missing, note that in `docs/05-review.md` and use
-`/review` in Copilot Chat over the diff instead — say which you used. You will not lose marks for
-the platform not offering it.
+- `/review` in Copilot Chat with the changed files open picks up your uncommitted changes
+- Otherwise, `git diff <range> > /tmp/review.diff` and attach or paste that file
+- Ask explicitly: *"Review this diff. Comment only on what changed and on anything the change
+  breaks — not on pre-existing code you happen to see in the context lines."*
+
+Without that last instruction you will get a review of the whole file, which is the thing you are
+trying to compare against.
 
 </details>
 

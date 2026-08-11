@@ -69,6 +69,12 @@ docker compose -f starter/db/docker-compose.yml up -d
 ./starter/db/deploy.sh            # second pass must also succeed
 ./tools/self-check.sh 02
 ```
+```powershell
+docker compose -f starter/db/docker-compose.yml up -d
+.\starter\db\deploy.ps1 -Reset
+.\starter\db\deploy.ps1           # second pass must also succeed
+.\tools\self-check.ps1 -Challenge 2
+```
 
 ## Hints
 

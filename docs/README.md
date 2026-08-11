@@ -15,7 +15,7 @@ in the wrong file scores zero.
 | `10-validation.md` | 10 |
 | `prompt-log.md` | **all — honesty gate** |
 
-`SUBMISSION.md` goes at the repository root, not here.
+`SUBMISSION.md` goes at the top of your working folder, not here.
 
 Required headings for each document are listed in that challenge's file. They are checked
 mechanically, so match them exactly.

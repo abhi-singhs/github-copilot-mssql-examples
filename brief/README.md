@@ -46,8 +46,8 @@ silently — or letting Copilot resolve it silently — loses marks.
 5. Update the domain-specific object names referenced in `tools/scorecard.py` and
    `challenges/*.md`.
 
-The challenge files, rubric, CI workflow, and scorecard logic are domain-agnostic apart from those
-object names, and should survive the swap with minimal edits.
+The challenge files, rubric, and scorecard logic are domain-agnostic apart from those object
+names, and should survive the swap with minimal edits.
 
 ## Guardrails
 
