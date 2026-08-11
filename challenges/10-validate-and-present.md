@@ -15,7 +15,7 @@ Full clean run, start to finish:
 ```bash
 ./starter/db/deploy.sh --reset
 ./starter/db/deploy.sh          # idempotency
-./tools/self-check.sh           # all ten
+./tools/self-check.sh --deploy  # all ten
 ```
 
 Everything deploys twice. All tests pass. The scorecard reports what you expect. Fix what doesn't.
@@ -39,50 +39,51 @@ The section that matters. In `docs/10-validation.md`:
 **Worth 2 of this challenge's 6 points.** The challenge is called *validate and present* —
 producing the artefact is graded, not assumed.
 
-Three slides or a five-minute recording, covering all three of:
+Three slides or a five-minute talk, covering all three of:
 
 1. **What you built** — the ERD and what the module does
 2. **Where Copilot got it wrong** — your best two or three examples, specific enough to be useful
 3. **What you'd tell the next person**
 
-Slides, a Loom, a screen recording, a PDF, or a markdown file — all fine. Whatever you can
-produce in twenty minutes and talk over for five. This repository ships no template on purpose:
-the format is yours, and picking one that suits what you found is part of the exercise.
+Slides, a PDF, a recording, or a markdown file — all fine. Whatever you can produce in twenty
+minutes and talk over for five. This exercise ships no template on purpose: the format is yours,
+and picking one that suits what you found is part of the exercise.
 
-Markdown committed to `docs/` is the lowest-friction option and the one the reference solution
-uses — it version-controls, it diffs, and nobody needs PowerPoint to read it.
+Markdown saved into `docs/` is the lowest-friction option and the one the reference solution uses
+— it version-controls, it diffs, and nobody needs PowerPoint to read it.
 
-**Link it from `SUBMISSION.md`** on a line beginning `**Presentation:**`, followed by a URL or a
-repository-relative path to a file you committed. The scorecard looks for exactly that, so a
-presentation you made but never linked scores zero.
+**Link it from `SUBMISSION.md`** on a line beginning `**Presentation:**`, followed by a relative
+path to the file, or a URL if you have somewhere to put it. The scorecard looks for exactly that,
+so a presentation you made but never linked scores zero.
 
-Topic 2 is what the debrief is built around. A presentation covering only what you built scores
-1 of the 2 points.
+Topic 2 is what the showcase discussion is built around. A presentation covering only what you
+built scores 1 of the 2 points.
 
 ### d. Submit
 
-`SUBMISSION.md` at the repository root, then open an issue on the upstream repository using the
-**Capstone report** template.
+`SUBMISSION.md` at the top of your working folder, then present at the showcase session. You will
+walk the room through the three topics above with your work on screen — `SUBMISSION.md` and your
+scorecard are what get read alongside it.
 
 ## Deliverable
 
 - `docs/10-validation.md`
 - `SUBMISSION.md`
 - A presentation — slides, a recording, or a PDF — linked from `SUBMISSION.md`
-- An issue on the upstream repository
+- A five-minute walkthrough at the showcase
 
 ## Acceptance criteria
 
 - [ ] `docs/10-validation.md` exists with all four sections
 - [ ] At least 5 specific instances of Copilot being wrong, each with prompt, output, and fix
 - [ ] At least 3 generalised prompt patterns
-- [ ] `SUBMISSION.md` exists and links your repo and your scorecard
+- [ ] `SUBMISSION.md` exists with a filled-in self-assessment table
 - [ ] **A presentation exists and is linked from `SUBMISSION.md` on a `**Presentation:**` line**
 - [ ] **The presentation covers all three required topics**
 - [ ] `docs/prompt-log.md` covers all ten challenges
 - [ ] Full clean deploy passes twice
 - [ ] Self-assessment against `rubric/SCORING.md` included in `SUBMISSION.md`
-- [ ] Issue opened upstream
+- [ ] Presented at the showcase
 
 ## Self-check
 
@@ -99,12 +100,11 @@ Topic 2 is what the debrief is built around. A presentation covering only what y
 ```markdown
 # Capstone Submission — <your name>
 
-**Repository:** <url>
 **Time spent:** <hours>
-**Presentation:** <link>
+**Presentation:** docs/10-presentation.md
 
 ## Scorecard
-<paste the CI scorecard, or screenshot it>
+<paste the contents of scorecard.md, or a screenshot>
 
 ## Self-assessment
 | # | Challenge | Self-score | Notes |

@@ -2,18 +2,13 @@
 
 **Empty on purpose.**
 
-The reference solution lives on the `solution` branch, not on `main`, so that the template stays
-honest when it is reused with the next cohort.
+The reference solution is not shipped with these materials. Your facilitator releases it after the
+showcase, so the exercise stays honest when it is reused with the next cohort.
 
-```bash
-git fetch origin solution
-git switch solution
-```
-
-## Please don't look yet
+## Please don't ask for it yet
 
 Everything in this exercise is designed around you making the decisions yourself. Reading the
-solution first turns a capstone into a transcription task, and the debrief conversation — which is
+solution first turns a capstone into a transcription task, and the showcase conversation — which is
 the actual point — has nothing to work with.
 
 Afterwards it is genuinely worth reading, especially:

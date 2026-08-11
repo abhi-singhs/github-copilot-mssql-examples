@@ -3,7 +3,7 @@
 # deploy.sh - build the Meridian FS capstone database from scripts.
 #
 #   ./deploy.sh                 deploy starter + your work + seed
-#   ./deploy.sh --starter-only  deploy only what shipped with the template
+#   ./deploy.sh --starter-only  deploy only what shipped with the exercise
 #   ./deploy.sh --reset         drop the database first, then deploy
 #
 # Environment (all optional):
@@ -131,7 +131,7 @@ if [ "$STARTER_ONLY" -eq 0 ]; then
   apply_dir "${REPO_ROOT}/db/security"
 
   # db/data/ holds your own seed. generate-volume.sql is deliberately excluded:
-  # it is slow, and CI and self-check.sh run it separately.
+  # it is slow, and tools/self-check.sh runs it separately.
   echo "8. Your data            (db/data/, excluding generate-volume.sql)"
   if [ -d "${REPO_ROOT}/db/data" ]; then
     found=0

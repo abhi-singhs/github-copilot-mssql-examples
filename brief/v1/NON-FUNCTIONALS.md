@@ -3,7 +3,7 @@
 **Document:** MFS-NFR-2026-014
 **Applies to:** Work Order & Parts Consumption module
 
-These are the targets your implementation is measured against. The CI scorecard checks several of
+These are the targets your implementation is measured against. The scorecard checks several of
 them mechanically — see `rubric/SCORING.md`.
 
 ---
@@ -22,9 +22,10 @@ Measurement method: `SET STATISTICS IO, TIME ON`, warm cache, executed against t
 produced by `starter/data/generate-volume.sql`. Record logical reads and elapsed time before and
 after your changes.
 
-> CI runs the performance gate against a **reduced** dataset so the workflow finishes in reasonable
-> time. The thresholds in the scorecard are scaled accordingly. The full 1M-row targets above apply
-> to your local runs, and those are the numbers you report in `docs/07-optimization.md`.
+> The scorecard's performance gate runs against whatever `db/data/generate-volume.sql` put in your
+> database, with a fixed logical-reads threshold — nothing is scaled for you. Generate at least
+> 100,000 rows. The full 1M-row targets above are what you measure and report in
+> `docs/07-optimization.md`.
 
 ## 2. Security
 

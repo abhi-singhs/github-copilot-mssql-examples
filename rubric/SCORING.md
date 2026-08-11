@@ -1,11 +1,10 @@
 # Scoring
 
 **100 points across the ten challenges.** Most of it is checked mechanically by
-`tools/scorecard.py`, which runs in CI on every push and prints a scorecard to the Actions job
-summary.
+`tools/scorecard.py`, which you run yourself via `tools/self-check.sh`.
 
-CI never fails your build. A red X would tell you nothing useful; the scorecard tells you where
-you are.
+The scorecard never blocks you. It tells you where you are, not whether you are allowed to
+continue — run it as often as you like.
 
 ---
 
@@ -17,7 +16,7 @@ you are.
 the code is. The scorecard says so explicitly when it applies.
 
 This is not an arbitrary hurdle. The prompt log is the learning artifact — it is the thing that
-gets reviewed, discussed at the debrief, and turned into the shared prompt-pattern library. Code
+gets reviewed, discussed at the showcase, and turned into the shared prompt-pattern library. Code
 without it is not a capstone submission, it is just code.
 
 A log entry needs the prompt you sent, roughly what came back, and whether you used it. Failed
@@ -33,7 +32,7 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | 2 | Database design | 12 | Fully automated |
 | 3 | SQL objects | 12 | Fully automated |
 | 4 | Secure coding | 12 | Automated scan + tests, manual write-up |
-| 5 | Code review | 8 | Automated structure + PR existence, manual depth |
+| 5 | Code review | 8 | Automated structure + diff evidence, manual depth |
 | 6 | Test cases | 12 | Fully automated |
 | 7 | Optimization | 10 | Automated gate + manual evidence |
 | 8 | Legacy refactor | 12 | Fully automated |
@@ -56,7 +55,7 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | 1 | Every assumption states the cost of being wrong |
 
 > Nine conflicts and gaps are planted. Five earns full automated marks; finding more shows in the
-> manual read and is worth discussing at the debrief.
+> manual read and is worth discussing at the showcase.
 
 ## Challenge 2 — Database design (12)
 
@@ -99,13 +98,14 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | Points | Criterion |
 | --- | --- |
 | 2 | `docs/05-review.md` exists with all five headings |
-| 2 | A pull request exists, and its link is in the document |
+| 2 | A `**Diff reviewed:**` line names the change set you reviewed |
 | 2 | At least 8 findings recorded |
 | 1 | At least 1 finding you caught that Copilot did not |
 | 1 | **What I deliberately did not fix** is non-empty with reasons |
 
-> If your token cannot see pull requests, the PR check degrades to partial credit and says so.
-> Note it in the document and you keep the marks.
+> The line is checked, not your git history — you may be working from an unzipped copy with no
+> repository at all. Name the diff reproducibly anyway: it is what you talk through at the
+> showcase, and "I reviewed the whole thing" is not an answer.
 
 ## Challenge 6 — Test cases (12)
 
@@ -129,9 +129,9 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | 1 | It generates ≥100,000 rows in the main consumption table |
 | 3 | `docs/07-optimization.md` has before/after logical reads **and** elapsed time for ≥3 queries |
 | 1 | At least 2 execution plans captured in `docs/plans/` |
-| 3 | Performance gate: `rpt.vw_WorkOrderPartsConsumed` for one work order under the CI threshold |
+| 3 | Performance gate: `rpt.vw_WorkOrderPartsConsumed` for one work order under the threshold |
 
-> The CI threshold is on **logical reads**, not wall-clock, because runner speed varies and reads
+> The threshold is on **logical reads**, not wall-clock, because machine speed varies and reads
 > do not. The gate is generous; a single sensible index clears it.
 
 ## Challenge 8 — Legacy refactor (12)
@@ -162,7 +162,7 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 | 1 | `docs/10-validation.md` exists with all four sections |
 | 1 | At least 5 specific instances of Copilot being wrong, with prompt, output, and fix |
 | 1 | At least 3 generalised prompt patterns |
-| 1 | `SUBMISSION.md` exists with a repository link and a self-assessment |
+| 1 | `SUBMISSION.md` exists with a filled-in self-assessment table |
 | **1** | **A presentation exists and is linked from `SUBMISSION.md`** |
 | **1** | **The presentation covers all three required topics** |
 
@@ -170,27 +170,27 @@ prompts count double in usefulness. There is a template at the bottom of this pa
 
 The challenge is called *validate and **present***. Producing the artefact is graded, not assumed.
 
-**What counts.** Three slides, a five-minute screen recording, a Loom, a PDF, or a markdown file
-committed to `docs/`. The repository ships no template on purpose — the format is yours, and
-choosing one that suits what you found is part of the exercise. A deck of thirty slides is not a
-better answer than three.
+**What counts.** Three slides, a five-minute talk, a recording, a PDF, or a markdown file saved
+into `docs/`. This exercise ships no template on purpose — the format is yours, and choosing one
+that suits what you found is part of the exercise. A deck of thirty slides is not a better answer
+than three.
 
 **How it is checked.** `SUBMISSION.md` must contain a line beginning `**Presentation:**` followed
-by a link — a URL, or a repository-relative path to a file you committed. The scorecard looks for
-exactly that, so a presentation you made but never linked scores zero, and the template's own
-`<link>` placeholder does not count.
+by a link — normally a relative path to a file alongside your work, since there is nowhere to host
+one. The scorecard looks for exactly that, so a presentation you made but never linked scores
+zero, and the skeleton's own `<link>` placeholder does not count.
 
-When the link points at a text file in the repository, the topic check reads **that file**. When
-it points somewhere external there is nothing to parse, so the check falls back to your written
-deliverables and the manual read at the debrief does the real work.
+When the link points at a text file, the topic check reads **that file**. When it points somewhere
+external there is nothing to parse, so the check falls back to your written deliverables and the
+manual read at the showcase does the real work.
 
-**The three required topics**, assessed manually at the debrief:
+**The three required topics**, assessed manually at the showcase:
 
 1. **What you built** — the ERD and what the module does
 2. **Where Copilot got it wrong** — your best two or three examples, specific enough to be useful
 3. **What you'd tell the next person**
 
-Point 2 is the one the debrief is built around. A presentation that covers only what you built
+Point 2 is the one the showcase is built around. A presentation that covers only what you built
 scores 1 of the 2 available.
 
 > Five minutes is roughly 500 spoken words. One diagram, two or three concrete examples, one
@@ -210,7 +210,7 @@ scores 1 of the 2 available.
 | < 40 | Not yet | Come back to it. |
 
 A score in the 60s with an excellent `docs/10-validation.md` is a more interesting submission than
-a 90 with an empty one, and it will get more discussion at the debrief.
+a 90 with an empty one, and it will get more discussion at the showcase.
 
 ---
 
