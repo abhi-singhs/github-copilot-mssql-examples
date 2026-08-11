@@ -132,7 +132,10 @@ EOF
   # The archive uses backslash path separators, so unzip warns and exits 1.
   # The extraction still succeeds; check for the file rather than the exit code.
   unzip -o -q "${WORKDIR}/tsqlt.zip" -d "${WORKDIR}/tsqlt" || true
-  CLASS="$(find "${WORKDIR}/tsqlt" -iname 'tSQLt.class.sql' | head -1)"
+  # Prefer the shallowest match: the real release has it at the root, and
+  # picking deterministically beats taking whatever find yields first.
+  CLASS="$(find "${WORKDIR}/tsqlt" -iname 'tSQLt.class.sql' \
+           | awk -F/ '{print NF"\t"$0}' | LC_ALL=C sort -n | head -1 | cut -f2-)"
   if [ -z "$CLASS" ]; then
     echo "ERROR: tSQLt.class.sql not found in the download." >&2
     exit 1

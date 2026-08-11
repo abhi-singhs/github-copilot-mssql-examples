@@ -76,6 +76,9 @@ were allowed to. Do not fix them in the same change — that is the discipline b
 ```bash
 ./tools/self-check.sh 08
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 8
+```
 
 ## Hints
 

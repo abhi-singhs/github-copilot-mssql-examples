@@ -17,6 +17,11 @@ Full clean run, start to finish:
 ./starter/db/deploy.sh          # idempotency
 ./tools/self-check.sh --deploy  # all ten
 ```
+```powershell
+.\starter\db\deploy.ps1 -Reset
+.\starter\db\deploy.ps1        # idempotency
+.\tools\self-check.ps1 -Deploy  # all ten
+```
 
 Everything deploys twice. All tests pass. The scorecard reports what you expect. Fix what doesn't.
 
@@ -90,6 +95,10 @@ scorecard are what get read alongside it.
 ```bash
 ./tools/self-check.sh 10
 ./tools/self-check.sh            # everything, one last time
+```
+```powershell
+.\tools\self-check.ps1 -Challenge 10
+.\tools\self-check.ps1          # everything, one last time
 ```
 
 ## Hints

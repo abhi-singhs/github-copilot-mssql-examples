@@ -69,6 +69,9 @@ Under **Conflicts and Contradictions**, use a table:
 ```bash
 ./tools/self-check.sh 01
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 1
+```
 
 ## Hints
 

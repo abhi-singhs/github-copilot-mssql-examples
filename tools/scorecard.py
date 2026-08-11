@@ -3,7 +3,8 @@
 scorecard.py - grade a Meridian FS capstone submission out of 100.
 
 Runs the checks described in rubric/SCORING.md and prints a markdown scorecard.
-Driven by tools/self-check.sh; it also runs standalone.
+Driven by tools/self-check.sh (or tools/self-check.ps1 on Windows); it also
+runs standalone.
 
 Design rules:
   * Standard library only. No pip install required.
@@ -29,6 +30,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+
+# The scorecard is full of emoji. When stdout is a pipe or a file, Python picks
+# the locale encoding - cp1252 on a typical Windows box - and printing a single
+# green circle raises UnicodeEncodeError, killing the run. Force UTF-8 and fall
+# back to replacement characters rather than dying.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 DB_NAME = "MeridianFS"
 CONTAINER = "mfs-mssql"
@@ -988,25 +999,62 @@ def prompt_log_ok() -> tuple[bool, str]:
 # Deploy probes
 # ---------------------------------------------------------------------------
 
+def deploy_command() -> list[str] | None:
+    """How to run the deploy script on this machine, or None if we cannot.
+
+    Prefers PowerShell on Windows and bash elsewhere, but falls back either way
+    so a Windows user with Git Bash, or a macOS user with only pwsh, still works.
+    """
+    sh = REPO / "starter" / "db" / "deploy.sh"
+    ps = REPO / "starter" / "db" / "deploy.ps1"
+
+    def powershell() -> list[str] | None:
+        if not ps.exists():
+            return None
+        for exe in ("pwsh", "powershell"):
+            if shutil.which(exe):
+                return [exe, "-NoProfile", "-ExecutionPolicy", "Bypass",
+                        "-File", str(ps)]
+        return None
+
+    def bash() -> list[str] | None:
+        if sh.exists() and shutil.which("bash"):
+            return ["bash", str(sh)]
+        return None
+
+    order = (powershell, bash) if os.name == "nt" else (bash, powershell)
+    for factory in order:
+        cmd = factory()
+        if cmd:
+            return cmd
+    return None
+
+
+def deploy_hint() -> str:
+    """The deploy command to show a participant, in their platform's flavour."""
+    return r".\starter\db\deploy.ps1" if os.name == "nt" else "./starter/db/deploy.sh"
+
+
 def probe_deploys() -> tuple[bool, bool]:
     """Was a deploy successful, and does a second pass also work?
 
-    self-check.sh --deploy sets these via environment variables because it has
-    already deployed. Otherwise we trust that deploy.sh was run and just check
-    the database is there.
+    self-check.sh / self-check.ps1 --deploy set these via environment variables
+    because they have already deployed. Otherwise we run the deploy script
+    ourselves, picking whichever flavour this machine can actually execute.
     """
     first = os.environ.get("CAPSTONE_DEPLOY_OK")
     second = os.environ.get("CAPSTONE_REDEPLOY_OK")
     if first is not None:
         return first == "1", second == "1"
-    script = REPO / "starter" / "db" / "deploy.sh"
-    if not script.exists():
+
+    cmd = deploy_command()
+    if cmd is None:
         return False, False
     ok = []
     for _ in range(2):
         try:
-            p = subprocess.run(["bash", str(script)], capture_output=True,
-                               text=True, timeout=900, cwd=REPO)
+            p = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=900, cwd=REPO)
             ok.append(p.returncode == 0)
         except Exception:
             ok.append(False)
@@ -1049,7 +1097,7 @@ def render(challenges: list[Challenge], capped: bool, cap_note: str,
         L.append(f"> {sql.error}")
         L.append("")
     elif not sql.db_exists:
-        L.append(f"> **Database `{DB_NAME}` not found.** Run `./starter/db/deploy.sh`.")
+        L.append(f"> **Database `{DB_NAME}` not found.** Run `{deploy_hint()}`.")
         L.append("")
 
     L.append("| # | Challenge | Score | |")

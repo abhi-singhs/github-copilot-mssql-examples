@@ -16,8 +16,8 @@
   Write your own equivalent at db/data/generate-volume.sql for the tables you
   design in Challenge 2. Copy the tally-table pattern below - it generates
   ~1M rows in seconds without a loop and without a cursor.
-  ./tools/self-check.sh --deploy runs your script automatically if it exists,
-  and the performance gate depends on it.
+  ./tools/self-check.sh --deploy (or .\tools\self-check.ps1 -Deploy) runs your
+  script automatically if it exists, and the performance gate depends on it.
 
   DETERMINISM
   -----------

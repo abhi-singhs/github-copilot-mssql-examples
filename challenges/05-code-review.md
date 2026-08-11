@@ -88,6 +88,9 @@ The scorecard looks for exactly that line, so review a diff and say which one.
 ```bash
 ./tools/self-check.sh 05
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 5
+```
 
 ## Hints
 

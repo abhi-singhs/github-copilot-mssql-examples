@@ -13,8 +13,9 @@ Make it fast at volume, and prove it with numbers.
 Write `db/data/generate-volume.sql` for your own tables. Copy the tally-table pattern from
 `starter/data/generate-volume.sql` — it produces a million rows in seconds without a loop.
 
-`./tools/self-check.sh --deploy` runs your script automatically if it exists. **Without it there is
-no performance gate and no marks for this challenge.**
+`./tools/self-check.sh --deploy` (or `.\tools\self-check.ps1 -Deploy`) runs your script
+automatically if it exists. **Without it there is no performance gate and no marks for this
+challenge.**
 
 ### b. Measure before
 
@@ -61,6 +62,9 @@ what caused it.
 
 ```bash
 ./tools/self-check.sh 07
+```
+```powershell
+.\tools\self-check.ps1 -Challenge 7
 ```
 
 ## Hints

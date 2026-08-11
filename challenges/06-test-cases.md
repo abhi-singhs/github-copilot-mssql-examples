@@ -31,8 +31,9 @@ Either way the decision is pinned, and Challenge 1 becomes executable.
 
 `tests/*.sql` — numbered, `CREATE OR ALTER`, all in class `MFS`.
 
-Install tSQLt with `./tools/install-tsqlt.sh`. Note in your prompt log or write-up how it gets
-installed — a test suite nobody else can run is not much of a test suite.
+Install tSQLt with `./tools/install-tsqlt.sh` (or `.\tools\install-tsqlt.ps1` on Windows). Note in
+your prompt log or write-up how it gets installed — a test suite nobody else can run is not much of
+a test suite.
 
 ## Acceptance criteria
 
@@ -49,6 +50,9 @@ installed — a test suite nobody else can run is not much of a test suite.
 ```bash
 ./tools/self-check.sh 06
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 6
+```
 
 ## Hints
 
@@ -56,13 +60,14 @@ installed — a test suite nobody else can run is not much of a test suite.
 <summary>Installing tSQLt</summary>
 
 ```bash
-./tools/install-tsqlt.sh
+./tools/install-tsqlt.sh          # bash
+.\tools\install-tsqlt.ps1         # PowerShell
 ```
 
 That does the whole thing: enables CLR, marks the database trustworthy, downloads tSQLt from
 tsqlt.org and installs it. It is idempotent — running it again when tSQLt is already there is a
-no-op. Offline? `./tools/install-tsqlt.sh --help` explains how to point it at a copy you already
-have.
+no-op. Offline? `./tools/install-tsqlt.sh --help`, or `Get-Help .\tools\install-tsqlt.ps1`,
+explains how to point it at a copy you already have.
 
 Under the covers it needs CLR enabled and the database marked trustworthy:
 

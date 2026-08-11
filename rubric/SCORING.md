@@ -1,7 +1,8 @@
 # Scoring
 
 **100 points across the ten challenges.** Most of it is checked mechanically by
-`tools/scorecard.py`, which you run yourself via `tools/self-check.sh`.
+`tools/scorecard.py`, which you run yourself via `tools/self-check.sh` (or `self-check.ps1` on
+Windows).
 
 The scorecard never blocks you. It tells you where you are, not whether you are allowed to
 continue — run it as often as you like.

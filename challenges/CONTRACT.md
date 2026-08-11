@@ -79,7 +79,8 @@ order is explicit and stable.
 
 ## 3. Deployment assumptions
 
-`starter/db/deploy.sh` deploys in this order:
+`starter/db/deploy.sh` — or `starter/db/deploy.ps1` on Windows, which does the same thing —
+deploys in this order:
 
 1. `starter/db/00-database.sql`
 2. `starter/db/schema/*.sql`
@@ -90,9 +91,9 @@ order is explicit and stable.
 7. `db/security/*.sql`
 8. `db/data/*.sql` — **except** `generate-volume.sql`
 
-`tools/self-check.sh --deploy` then adds, on top of that:
+`tools/self-check.sh --deploy` (or `tools/self-check.ps1 -Deploy`) then adds, on top of that:
 
-9. tSQLt, if it is not already installed (via `tools/install-tsqlt.sh`)
+9. tSQLt, if it is not already installed (via `tools/install-tsqlt.sh` / `.ps1`)
 10. `tests/*.sql`
 11. `db/data/generate-volume.sql` — separately, because it is slow
 
