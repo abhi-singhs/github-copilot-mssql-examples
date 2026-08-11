@@ -46,6 +46,52 @@ discussion at the showcase.
 The scorecard **never blocks you.** A hard failure on work in progress tells you nothing useful.
 The scorecard tells you where you are.
 
+## Prerequisites
+
+Get these in place **before** the session starts. Installing SQL Server for the first time while
+everyone waits is not how you want to spend your first hour.
+
+| You need | Why | Check it |
+| --- | --- | --- |
+| **Docker Desktop** (or Docker Engine), running | Hosts the SQL Server 2022 container | `docker ps` |
+| **Python 3.8+** | Runs the scorecard | `python3 --version` |
+| **bash** | `deploy.sh`, `self-check.sh`, `install-tsqlt.sh` | `bash --version` |
+| **curl** and **unzip** | Fetch tSQLt for Challenge 6 | `curl --version && unzip -v` |
+| **VS Code + GitHub Copilot**, signed in | The entire point of the exercise | Chat responds |
+| **git** *(recommended)* | Challenge 5 reviews a `git diff` | `git --version` |
+| **~5 GB free disk** | SQL Server image, its data volume, and 1M generated rows | |
+| **Network access** | Pulling the image, and tSQLt from tsqlt.org | |
+
+Check the whole lot in one go — this reports every tool rather than stopping at the first gap:
+
+```bash
+for c in "docker ps" "python3 --version" "bash --version" \
+         "curl --version" "unzip -v" "git --version"; do
+  if $c >/dev/null 2>&1; then s="ok"; else s="MISSING"; fi
+  printf '%-8s %s\n' "$s" "${c%% *}"
+done
+```
+
+`docker ps` fails when Docker Desktop is installed but not *running* — start it and re-run.
+
+**sqlcmd is optional.** If you have it, the scripts use it; if not, they fall back to the copy
+inside the container. Either works.
+
+**No Docker?** Any SQL Server 2022 instance you can reach will do. Point the scripts at it with
+`MSSQL_HOST`, `MSSQL_PORT`, `MSSQL_USER`, and `MSSQL_PASSWORD`, and skip the `docker compose` step.
+You will need `sqlcmd` locally in that case.
+
+**On Windows**, run everything from **WSL2** or **Git Bash** — the tooling is bash scripts. WSL2 is
+the smoother of the two, and Docker Desktop integrates with it directly.
+
+**Apple Silicon:** the official SQL Server image is amd64-only. Enable **Settings → General → Use
+Rosetta for x86_64/amd64 emulation** in Docker Desktop. It works, it is slower, and your absolute
+timings in Challenge 7 will not meet the raw NFR targets. Report the *relative* improvement and say
+why. You are not marked down for your hardware.
+
+**Working offline?** Pull the SQL Server image and download tSQLt while you still have a
+connection — `./tools/install-tsqlt.sh --help` explains how to install from a local copy.
+
 ## Getting started
 
 ```bash
@@ -71,11 +117,6 @@ working offline, download the release separately and point the script at it —
 
 Once you have tests written, `./tools/self-check.sh --deploy` runs the whole pipeline: deploy
 twice, install tSQLt if it is missing, deploy your tests, generate volume data, then score.
-
-**Apple Silicon:** the official SQL Server image is amd64-only. Enable **Settings → General → Use
-Rosetta for x86_64/amd64 emulation** in Docker Desktop. It works, it is slower, and your absolute
-timings in Challenge 7 will not meet the raw NFR targets. Report the *relative* improvement and say
-why. You are not marked down for your hardware.
 
 ## The ten challenges
 
