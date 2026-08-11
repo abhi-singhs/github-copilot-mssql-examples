@@ -1,7 +1,7 @@
 # The Contract
 
-Almost everything about your design is yours to decide. But CI has to be able to find and call
-your work in order to grade it, so a small number of names are fixed.
+Almost everything about your design is yours to decide. But the scorecard has to be able to find
+and call your work in order to grade it, so a small number of names are fixed.
 
 **This is the complete list.** Everything not on it is free-form.
 
@@ -79,7 +79,8 @@ order is explicit and stable.
 
 ## 3. Deployment assumptions
 
-CI deploys in this order, and so does `starter/db/deploy.sh`:
+`starter/db/deploy.sh` — or `starter/db/deploy.ps1` on Windows, which does the same thing —
+deploys in this order:
 
 1. `starter/db/00-database.sql`
 2. `starter/db/schema/*.sql`
@@ -89,8 +90,12 @@ CI deploys in this order, and so does `starter/db/deploy.sh`:
 6. `db/programmability/*.sql`
 7. `db/security/*.sql`
 8. `db/data/*.sql` — **except** `generate-volume.sql`
-9. `db/data/generate-volume.sql` — separately, and only in CI and `tools/self-check.sh`
+
+`tools/self-check.sh --deploy` (or `tools/self-check.ps1 -Deploy`) then adds, on top of that:
+
+9. tSQLt, if it is not already installed (via `tools/install-tsqlt.sh` / `.ps1`)
 10. `tests/*.sql`
+11. `db/data/generate-volume.sql` — separately, because it is slow
 
 Note that the seed lands at step 4, **before** your scripts. That is deliberate: any migration you
 write in `db/schema/` runs against populated tables, which is what happens in production and is
@@ -99,8 +104,8 @@ where a bad `ALTER` actually fails.
 `generate-volume.sql` is excluded from the ordinary deploy because it is slow and you do not want
 it on every iteration.
 
-Your scripts must be **idempotent** (NFR-M7). CI deploys twice and the second pass must succeed.
-Use `CREATE OR ALTER` for programmability and existence guards for schema.
+Your scripts must be **idempotent** (NFR-M7). `deploy.sh` is expected to run twice in a row and
+succeed both times. Use `CREATE OR ALTER` for programmability and existence guards for schema.
 
 > Two traps the starter hit before release, both worth knowing:
 >
@@ -111,7 +116,7 @@ Use `CREATE OR ALTER` for programmability and existence guards for schema.
 >
 > **sqlcmd runs with `QUOTED_IDENTIFIER OFF` by default.** Filtered indexes, indexes on computed
 > columns and indexed views all require it ON, and fail with error 1934 without it. `deploy.sh`
-> and CI both pass `-I`. If you invoke `sqlcmd` yourself, pass `-I` too.
+> and the tooling both pass `-I`. If you invoke `sqlcmd` yourself, pass `-I` too.
 
 ---
 

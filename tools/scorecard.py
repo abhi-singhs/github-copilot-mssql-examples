@@ -3,10 +3,11 @@
 scorecard.py - grade a Meridian FS capstone submission out of 100.
 
 Runs the checks described in rubric/SCORING.md and prints a markdown scorecard.
-Used by .github/workflows/validate.yml and by tools/self-check.sh.
+Driven by tools/self-check.sh (or tools/self-check.ps1 on Windows); it also
+runs standalone.
 
 Design rules:
-  * Standard library only. No pip install in CI.
+  * Standard library only. No pip install required.
   * Never raise. A check that cannot run scores zero and says why.
   * Never fail the build. Exit code is always 0 unless --strict is passed.
 
@@ -14,7 +15,6 @@ Usage:
     python3 tools/scorecard.py                    # everything
     python3 tools/scorecard.py --challenge 3      # just challenge 3
     python3 tools/scorecard.py --json out.json    # also write JSON
-    python3 tools/scorecard.py --summary          # append to $GITHUB_STEP_SUMMARY
 """
 
 from __future__ import annotations
@@ -30,6 +30,16 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+
+# The scorecard is full of emoji. When stdout is a pipe or a file, Python picks
+# the locale encoding - cp1252 on a typical Windows box - and printing a single
+# green circle raises UnicodeEncodeError, killing the run. Force UTF-8 and fall
+# back to replacement characters rather than dying.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
 
 DB_NAME = "MeridianFS"
 CONTAINER = "mfs-mssql"
@@ -576,7 +586,7 @@ def c04(sql: Sql, tests: dict) -> Challenge:
     return c
 
 
-def c05(sql: Sql, pr_count: int) -> Challenge:
+def c05(sql: Sql) -> Challenge:
     c = Challenge(5, "Code review")
     doc = read("docs/05-review.md")
     required = ["Self-review findings", "Copilot code review findings", "Comparison",
@@ -586,21 +596,22 @@ def c05(sql: Sql, pr_count: int) -> Challenge:
              "missing: " + ", ".join(missing) if missing else
              ("file not found" if not doc else ""))
 
-    has_link = bool(re.search(r"https?://\S*/pull/\d+", doc))
-    if pr_count < 0:
-        # gh unavailable or not authorised. Fall back to the link in the
-        # document so a token that cannot see pull requests is not punished.
-        c.add("Pull request exists and is linked", 2, 1 if has_link else 0,
-              "PR API unavailable - partial credit from the link in the document")
-    elif not doc:
-        # No review document yet, so the challenge has not been started. A PR
-        # existing on its own earns nothing - otherwise an untouched template
-        # in a repo that happens to have a PR scores above zero.
-        c.add("Pull request exists and is linked", 2, 0, "docs/05-review.md not found")
-    else:
-        c.add("Pull request exists and is linked", 2,
-              2 if (pr_count > 0 and has_link) else (1 if (pr_count > 0 or has_link) else 0),
-              f"{pr_count} PR(s) found, link in doc: {has_link}")
+    # The review has to be of a *change set*, not of the working tree, so the
+    # document must name the diff that was reviewed. Deliberately not checked
+    # against git history: participants may be working from an unzipped copy
+    # with no repository at all, and counting commits here would mostly count
+    # the history these materials shipped with. The line is the evidence; the
+    # showcase is where it gets interrogated.
+    m = re.search(r"^\s*\**\s*Diff reviewed\s*:?\s*\**\s*(.+)$", doc,
+                  re.MULTILINE | re.IGNORECASE)
+    target = m.group(1).strip() if m else ""
+    placeholder = bool(re.fullmatch(
+        r"[<\[(]?\s*(commit range|range|diff|tbd|todo|n/?a|your .*)\s*[>\])]?\.?",
+        target, re.IGNORECASE))
+    c.passed("The change set you reviewed is identified", 2,
+             bool(target) and not placeholder,
+             "no '**Diff reviewed:**' line in docs/05-review.md" if not m else
+             ("placeholder not replaced" if placeholder else ""))
 
     findings = max(table_rows(doc, "Comparison"), bullets(doc, "Self-review findings")
                    + bullets(doc, "Copilot code review findings"))
@@ -810,15 +821,22 @@ def c10() -> Challenge:
     c.passed("At least 3 generalised prompt patterns", 1, patterns >= 3, f"found {patterns}")
 
     sub = read("SUBMISSION.md")
-    c.passed("SUBMISSION.md with repo link and self-assessment", 1,
-             len(sub) > 200 and "http" in sub)
+    # Scoped to the Self-assessment section on purpose: participants are told to
+    # paste their scorecard into this file, and that is itself a large markdown
+    # table which would otherwise satisfy an unscoped row count on its own.
+    self_rows = table_rows(sub, "Self-assessment")
+    c.passed("SUBMISSION.md with a self-assessment", 1,
+             len(sub) > 200 and self_rows >= 1,
+             "file not found" if not sub else
+             ("no filled-in table under a 'Self-assessment' heading" if self_rows < 1 else ""))
 
     # ------------------------------------------------------------------
     # The presentation (challenge 10c). Worth 2 of this challenge's 6.
     #
     # Checked structurally, because no script can watch a five-minute
     # recording: SUBMISSION.md must carry a "**Presentation:**" line with a
-    # link after it - a URL, or a repo-relative path to a committed file.
+    # link after it - normally a relative path to a file you committed
+    # alongside your work, since there is nowhere to host one.
     # A presentation that exists but is never linked scores zero, which is
     # stated in the challenge.
     # ------------------------------------------------------------------
@@ -837,7 +855,7 @@ def c10() -> Challenge:
         if re.match(r"https?://", href):
             linked = True
         else:
-            # A repo-relative path only counts if the file was actually committed.
+            # A relative path only counts if the file is actually there.
             candidate = REPO / href.lstrip("./")
             linked = candidate.exists()
             if linked:
@@ -846,14 +864,14 @@ def c10() -> Challenge:
     c.passed("A presentation is linked from SUBMISSION.md", 1, linked,
              "no '**Presentation:**' line in SUBMISSION.md" if not pres_line else
              ("placeholder not replaced" if placeholder else
-              ("link target not found in the repository" if not linked else "")))
+              ("link target not found" if not linked else "")))
 
-    # Topic coverage is graded manually at the debrief; this is a floor.
+    # Topic coverage is graded manually at the showcase; this is a floor.
     #
-    # When the presentation is a text file in the repository, read it - that is
-    # the artefact being assessed. When it is an external link (a Loom, a PDF
-    # elsewhere) there is nothing to parse, so fall back to SUBMISSION.md and
-    # the validation write-up and let the manual read do the real work.
+    # When the presentation is a text file alongside the work, read it - that
+    # is the artefact being assessed. When it is an external link there is
+    # nothing to parse, so fall back to SUBMISSION.md and the validation
+    # write-up and let the manual read do the real work.
     corpus = ""
     if local_path is not None and local_path.suffix.lower() in (".md", ".txt", ".markdown"):
         try:
@@ -957,21 +975,6 @@ def run_perf_gate(sql: Sql) -> int:
     return sum(reads) if reads else -1
 
 
-def count_prs() -> int:
-    """PRs in the current repo via gh. -1 when unavailable."""
-    if not shutil.which("gh"):
-        return -1
-    try:
-        p = subprocess.run(["gh", "pr", "list", "--state", "all", "--limit", "50",
-                            "--json", "number"],
-                           capture_output=True, text=True, timeout=45, cwd=REPO)
-        if p.returncode != 0:
-            return -1
-        return len(json.loads(p.stdout or "[]"))
-    except Exception:
-        return -1
-
-
 def prompt_log_ok() -> tuple[bool, str]:
     text = read("docs/prompt-log.md")
     if not text:
@@ -996,24 +999,62 @@ def prompt_log_ok() -> tuple[bool, str]:
 # Deploy probes
 # ---------------------------------------------------------------------------
 
+def deploy_command() -> list[str] | None:
+    """How to run the deploy script on this machine, or None if we cannot.
+
+    Prefers PowerShell on Windows and bash elsewhere, but falls back either way
+    so a Windows user with Git Bash, or a macOS user with only pwsh, still works.
+    """
+    sh = REPO / "starter" / "db" / "deploy.sh"
+    ps = REPO / "starter" / "db" / "deploy.ps1"
+
+    def powershell() -> list[str] | None:
+        if not ps.exists():
+            return None
+        for exe in ("pwsh", "powershell"):
+            if shutil.which(exe):
+                return [exe, "-NoProfile", "-ExecutionPolicy", "Bypass",
+                        "-File", str(ps)]
+        return None
+
+    def bash() -> list[str] | None:
+        if sh.exists() and shutil.which("bash"):
+            return ["bash", str(sh)]
+        return None
+
+    order = (powershell, bash) if os.name == "nt" else (bash, powershell)
+    for factory in order:
+        cmd = factory()
+        if cmd:
+            return cmd
+    return None
+
+
+def deploy_hint() -> str:
+    """The deploy command to show a participant, in their platform's flavour."""
+    return r".\starter\db\deploy.ps1" if os.name == "nt" else "./starter/db/deploy.sh"
+
+
 def probe_deploys() -> tuple[bool, bool]:
     """Was a deploy successful, and does a second pass also work?
 
-    CI sets these via environment variables because it has already deployed.
-    Locally we trust that deploy.sh was run and just check the database is there.
+    self-check.sh / self-check.ps1 --deploy set these via environment variables
+    because they have already deployed. Otherwise we run the deploy script
+    ourselves, picking whichever flavour this machine can actually execute.
     """
     first = os.environ.get("CAPSTONE_DEPLOY_OK")
     second = os.environ.get("CAPSTONE_REDEPLOY_OK")
     if first is not None:
         return first == "1", second == "1"
-    script = REPO / "starter" / "db" / "deploy.sh"
-    if not script.exists():
+
+    cmd = deploy_command()
+    if cmd is None:
         return False, False
     ok = []
     for _ in range(2):
         try:
-            p = subprocess.run(["bash", str(script)], capture_output=True,
-                               text=True, timeout=900, cwd=REPO)
+            p = subprocess.run(cmd, capture_output=True, text=True,
+                               timeout=900, cwd=REPO)
             ok.append(p.returncode == 0)
         except Exception:
             ok.append(False)
@@ -1056,7 +1097,7 @@ def render(challenges: list[Challenge], capped: bool, cap_note: str,
         L.append(f"> {sql.error}")
         L.append("")
     elif not sql.db_exists:
-        L.append(f"> **Database `{DB_NAME}` not found.** Run `./starter/db/deploy.sh`.")
+        L.append(f"> **Database `{DB_NAME}` not found.** Run `{deploy_hint()}`.")
         L.append("")
 
     L.append("| # | Challenge | Score | |")
@@ -1080,10 +1121,10 @@ def render(challenges: list[Challenge], capped: bool, cap_note: str,
     L.append("")
     L.append("---")
     L.append("")
-    L.append("This scorecard never fails the build. It tells you where you are, "
-             "not whether you are allowed to continue.")
+    L.append("This scorecard tells you where you are, not whether you are allowed "
+             "to continue. Run it as often as you like.")
     L.append("")
-    L.append("Manual review at the debrief covers depth of analysis, quality of the prompt log, "
+    L.append("Manual review at the showcase covers depth of analysis, quality of the prompt log, "
              "and the validation write-up — the parts no script can grade.")
 
     data = {
@@ -1109,8 +1150,6 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--challenge", type=int, help="score only this challenge")
     ap.add_argument("--json", help="write JSON results here")
-    ap.add_argument("--summary", action="store_true",
-                    help="append to $GITHUB_STEP_SUMMARY")
     ap.add_argument("--strict", action="store_true",
                     help="exit non-zero when below the pass band")
     ap.add_argument("--no-deploy", action="store_true",
@@ -1129,14 +1168,13 @@ def main() -> int:
 
     tests = run_tests(sql)
     perf = run_perf_gate(sql)
-    prs = count_prs()
 
     all_ch = [
         c01(),
         c02(sql, deploy_ok, redeploy_ok),
         c03(sql),
         c04(sql, tests),
-        c05(sql, prs),
+        c05(sql),
         c06(tests),
         c07(sql, perf),
         c08(sql, tests),
@@ -1159,11 +1197,6 @@ def main() -> int:
 
     if args.json:
         Path(args.json).write_text(json.dumps(data, indent=2), encoding="utf-8")
-
-    summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
-    if args.summary and summary_path:
-        with open(summary_path, "a", encoding="utf-8") as fh:
-            fh.write(md + "\n")
 
     if args.strict and data["total"] < 55:
         return 1

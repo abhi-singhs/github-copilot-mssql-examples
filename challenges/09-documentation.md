@@ -56,6 +56,9 @@ where each one is implemented, and a diagram if it helps.
 ```bash
 ./tools/self-check.sh 09
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 9
+```
 
 ## Hints
 

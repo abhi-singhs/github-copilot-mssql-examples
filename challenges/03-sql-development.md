@@ -57,6 +57,10 @@ to:
 ./starter/db/deploy.sh
 ./tools/self-check.sh 03
 ```
+```powershell
+.\starter\db\deploy.ps1
+.\tools\self-check.ps1 -Challenge 3
+```
 
 ## Hints
 

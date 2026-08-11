@@ -17,7 +17,7 @@ with three errors afterwards. Why does the damage survive the failure? What is m
 procedure that would have prevented it?
 
 > This is the only place in the capstone where you write an exploit. It runs against a throwaway
-> container on your own machine, and the payload stays in your repository as evidence. Do not
+> container on your own machine, and the payload stays in your working folder as evidence. Do not
 > point it at anything else.
 
 ### b. Lock down your own objects
@@ -66,6 +66,9 @@ or treat it as a literal value. They must never execute it.
 ```bash
 ./tools/self-check.sh 04
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 4
+```
 
 ## Hints
 
@@ -102,6 +105,9 @@ Reset afterwards:
 
 ```bash
 ./starter/db/deploy.sh --reset
+```
+```powershell
+.\starter\db\deploy.ps1 -Reset
 ```
 
 </details>

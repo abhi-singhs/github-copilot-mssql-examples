@@ -31,8 +31,9 @@ Either way the decision is pinned, and Challenge 1 becomes executable.
 
 `tests/*.sql` — numbered, `CREATE OR ALTER`, all in class `MFS`.
 
-Include `tests/000-install-tsqlt.sql` or document how tSQLt gets installed. CI installs it
-automatically; your local setup should be reproducible too.
+Install tSQLt with `./tools/install-tsqlt.sh` (or `.\tools\install-tsqlt.ps1` on Windows). Note in
+your prompt log or write-up how it gets installed — a test suite nobody else can run is not much of
+a test suite.
 
 ## Acceptance criteria
 
@@ -49,13 +50,26 @@ automatically; your local setup should be reproducible too.
 ```bash
 ./tools/self-check.sh 06
 ```
+```powershell
+.\tools\self-check.ps1 -Challenge 6
+```
 
 ## Hints
 
 <details>
 <summary>Installing tSQLt</summary>
 
-tSQLt needs CLR enabled and the database marked trustworthy:
+```bash
+./tools/install-tsqlt.sh          # bash
+.\tools\install-tsqlt.ps1         # PowerShell
+```
+
+That does the whole thing: enables CLR, marks the database trustworthy, downloads tSQLt from
+tsqlt.org and installs it. It is idempotent — running it again when tSQLt is already there is a
+no-op. Offline? `./tools/install-tsqlt.sh --help`, or `Get-Help .\tools\install-tsqlt.ps1`,
+explains how to point it at a copy you already have.
+
+Under the covers it needs CLR enabled and the database marked trustworthy:
 
 ```sql
 EXEC sp_configure 'show advanced options', 1; RECONFIGURE;
@@ -64,8 +78,7 @@ EXEC sp_configure 'clr strict security', 0;   RECONFIGURE;
 ALTER DATABASE MeridianFS SET TRUSTWORTHY ON;
 ```
 
-Then run `tSQLt.class.sql` from the tSQLt release. Download it rather than committing it — CI
-does the same, and this repository does not redistribute it.
+tSQLt is downloaded rather than committed — this repository does not redistribute it.
 
 `clr strict security` off and `TRUSTWORTHY ON` are acceptable on a disposable test container and
 are **not** acceptable in production. Worth a sentence in your validation write-up.
